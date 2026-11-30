@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('properties', function (Blueprint $table) {
             $table->id();
             
-            // Referencia ctastral unica, no puede haver dos
+            // Referencia catastral única, no puede haber dos
             $table->string('cadastral_reference', 20)->unique();
             // Dirección con máximo 255 caracteres
             $table->string('address');

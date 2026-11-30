@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Property extends Model
 {
-    // Indicca los campos que se pueden rellenar
+    // Indica los campos que se pueden rellenar
     protected $fillable = ['cadastral_reference', 'address'];
+
+    // 
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
 }

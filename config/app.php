@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'Europe/Madrid',  // CAMBIO ZONA HORARIA
 
     /*
     |--------------------------------------------------------------------------
