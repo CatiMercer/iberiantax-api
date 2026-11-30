@@ -39,8 +39,8 @@ class ExpenseController extends Controller
     public function summary(Request $request, Property $property)
     {
         // El año es opcional y no puede ser futuro
-        $request-> validate([
-            'year' => ['nullable', 'integer', 'min: 1900', 'max:' . now()->year],
+        $request->validate([
+            'year' => ['nullable', 'integer', 'min:1900', 'max:' . now()->year],
         ]);
 
         // Si no viene el año, se toma el actual
