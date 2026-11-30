@@ -1,58 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# IberianTax · API de gastos de inmuebles
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST para registrar los gastos deducibles de inmuebles de propietarios no residentes y consultar su resumen anual.
 
-## About Laravel
+## Requisitos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 o superior
+- Composer
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+La base de datos es SQLite, no hace falta instalar ningún servidor de base de datos.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalación
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <url-del-repositorio> iberiantax
+cd iberiantax
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+`php artisan migrate` crea el archivo `database/database.sqlite` (pregunta si quieres crearlo: responde `yes`) y las tablas.
 
-## Contributing
+La API queda en `http://127.0.0.1:8000/api`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Tests
 
-## Code of Conduct
+```bash
+php artisan test
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Los tests usan una base de datos en memoria y no tocan los datos locales. Hay un archivo por caso de uso, en `tests/Feature/`:
 
-## Security Vulnerabilities
+- `CreatePropertyTest`: alta de inmueble y sus errores (campos obligatorios, formato de la referencia, referencia duplicada, dirección demasiado larga).
+- `RegisterExpenseTest`: registro de gasto y sus errores (inmueble inexistente, categoría, importe, fecha futura o mal formada).
+- `ExpenseSummaryTest`: resumen anual (sumas por categoría, límites del año, año por defecto, que no se mezclen inmuebles) y sus errores.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Endpoints
 
-## License
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/properties` | Dar de alta un inmueble |
+| POST | `/api/properties/{id}/expenses` | Registrar un gasto del inmueble |
+| GET | `/api/properties/{id}/expense-summary?year=2026` | Resumen anual de gastos |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Respuestas: 
+- `201` al crear.
+- `200` en el resumen.
+- `422` si los datos no son válidos (con el detalle de cada campo).
+- `404` si el inmueble no existe.
+
+### Dar de alta un inmueble
+
+```json
+POST /api/properties
+{
+  "cadastral_reference": "9872023VH5797S0001WX",
+  "address": "Calle Mayor 1, Madrid"
+}
+```
+
+- `cadastral_reference`: obligatoria, exactamente 20 caracteres alfanuméricos y única.
+- `address`: obligatoria, máximo 255 caracteres.
+
+### Registrar un gasto
+
+```json
+POST /api/properties/1/expenses
+{
+  "category": "ibi",
+  "amount": 450.75,
+  "date": "2026-06-30",
+  "description": "Recibo IBI"
+}
+```
+
+- `category`: obligatoria. Uno de `ibi`, `comunidad`, `seguro`, `reparaciones`, `suministros`, `intereses_hipoteca`.
+- `amount`: obligatorio, en euros, mayor que 0 y con 2 decimales como máximo.
+- `date`: obligatoria, formato `AAAA-MM-DD`, no puede ser futura.
+- `description`: opcional, máximo 255 caracteres.
+
+### Resumen anual
+
+```
+GET /api/properties/1/expense-summary?year=2026
+```
+
+`year` es opcional; si no se indica, se usa el año actual.
+
+```json
+{
+  "property_id": 1,
+  "year": 2026,
+  "totals_by_category": {
+    "ibi": "450.75",
+    "comunidad": "0.00",
+    "seguro": "0.00",
+    "reparaciones": "0.00",
+    "suministros": "0.00",
+    "intereses_hipoteca": "0.00"
+  },
+  "total": "450.75"
+}
+```
+
+## Decisiones
+
+- **Estructura estándar de Laravel** (modelos, controladores y rutas en sus carpetas habituales).
+- **Los gastos cuelgan del inmueble en la URL** (`/properties/{id}/expenses`), porque un gasto siempre pertenece a un inmueble. Si el inmueble no existe, Laravel responde 404 automáticamente.
+- **El resumen se calcula al consultarlo**, no se guarda: así nunca queda desactualizado.
+- **El año del resumen es un parámetro opcional** (`?year=`): por defecto el actual, pero permite consultar años anteriores, que es lo que se necesita para declarar.
+- **Importes guardados en céntimos (entero)**: los decimales en coma flotante no son exactos (`0.1 + 0.2` no da `0.3`), y con enteros las sumas siempre cuadran. En la API se muestran en euros como texto (`"450.75"`).
+- **Todas las categorías aparecen en el resumen**, con `0.00` si no hay gastos, para que la respuesta tenga siempre la misma forma.
+- **Zona horaria `Europe/Madrid`**: para que la fecha no pueda ser futura.
+- **Compatibilidad con PHP 8.3** fijada en `composer.json` (`config.platform.php`), para que las dependencias sean compatibles con la versión mínima pedida.
+- **SQLite**: no requiere instalar nada y la base de datos se crea con un comando.
+
+## Qué haría con más tiempo
+
+- Autenticación (Laravel Sanctum) para que cada propietario solo vea sus inmuebles.
+- Endpoints para listar, editar y borrar inmuebles y gastos.
+- Mensajes de error en español y un 404 con mensaje propio.
+- Validar los caracteres de control de la referencia catastral, no solo el formato.
