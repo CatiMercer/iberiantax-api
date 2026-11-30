@@ -10,3 +10,5 @@ use App\Http\Controllers\ExpenseController;
 Route::post('/properties', [PropertyController::class, 'store']);
 
 Route::post('/properties/{property}/expenses', [ExpenseController::class, 'store']);
+
+Route::get('/properties/{property}/expense-summary', [ExpenseController::class, 'summary']);
