@@ -58,6 +58,7 @@ class ExpenseController extends Controller
         return response()->json([
             'property_id' => $property->id,
             'year' => $year,
+            'expenses' => $expenses,
             // array_map aplica la conversión de cnt. a € por categoría
             'totals_by_category' => array_map(fn ($cents) => number_format($cents / 100, 2, '.', ''), $totals),
             'total' => number_format(array_sum($totals) / 100, 2, '.', ''),

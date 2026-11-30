@@ -34,6 +34,7 @@ class ExpenseSummaryTest extends TestCase
         $this->getJson("/api/properties/{$this->property->id}/expense-summary?year=2025")
             ->assertStatus(200)
             ->assertJsonPath('year', 2025)
+            ->assertJsonCount(3, 'expenses')
             ->assertJsonPath('totals_by_category.ibi', '450.75')
             ->assertJsonPath('totals_by_category.comunidad', '241.00')
             ->assertJsonPath('totals_by_category.seguro', '0.00') // sin gastos -> 0
@@ -47,6 +48,7 @@ class ExpenseSummaryTest extends TestCase
         $this->createExpense('reparaciones', 10000, '2025-12-31'); // último día: cuenta
 
         $this->getJson("/api/properties/{$this->property->id}/expense-summary?year=2025")
+            ->assertJsonCount(2, 'expenses')    
             ->assertJsonPath('totals_by_category.reparaciones', '110.00')
             ->assertJsonPath('total', '110.00');
     }

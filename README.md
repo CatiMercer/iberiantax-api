@@ -17,11 +17,12 @@ cd iberiantax
 composer install
 cp .env.example .env
 php artisan key:generate
+php -r "touch('database/database.sqlite');"
 php artisan migrate
 php artisan serve
 ```
 
-`php artisan migrate` crea el archivo `database/database.sqlite` (pregunta si quieres crearlo: responde `yes`) y las tablas.
+php -r "touch(...)" crea el archivo de la base de datos SQLite y php artisan migrate crea las tablas.
 
 La API queda en `http://127.0.0.1:8000/api`.
 
@@ -43,7 +44,7 @@ Los tests usan una base de datos en memoria y no tocan los datos locales. Hay un
 |---|---|---|
 | POST | `/api/properties` | Dar de alta un inmueble |
 | POST | `/api/properties/{id}/expenses` | Registrar un gasto del inmueble |
-| GET | `/api/properties/{id}/expense-summary?year=2026` | Resumen anual de gastos |
+| GET | `/api/properties/{id}/expense-summary?year=2026` | Resumen anual: gastos del año, total por categoría y total general |
 
 Respuestas: 
 - `201` al crear.
@@ -93,6 +94,18 @@ GET /api/properties/1/expense-summary?year=2026
 {
   "property_id": 1,
   "year": 2026,
+  "expenses": [
+    {
+      "id": 1,
+      "property_id": 1,
+      "category": "ibi",
+      "date": "2026-06-30",
+      "description": "Recibo IBI",
+      "created_at": "2026-11-30T11:30:51.000000Z",
+      "updated_at": "2026-11-30T11:30:51.000000Z",
+      "amount": "450.75"
+    }
+  ],
   "totals_by_category": {
     "ibi": "450.75",
     "comunidad": "0.00",
@@ -113,7 +126,7 @@ GET /api/properties/1/expense-summary?year=2026
 - **El año del resumen es un parámetro opcional** (`?year=`): por defecto el actual, pero permite consultar años anteriores, que es lo que se necesita para declarar.
 - **Importes guardados en céntimos (entero)**: los decimales en coma flotante no son exactos (`0.1 + 0.2` no da `0.3`), y con enteros las sumas siempre cuadran. En la API se muestran en euros como texto (`"450.75"`).
 - **Todas las categorías aparecen en el resumen**, con `0.00` si no hay gastos, para que la respuesta tenga siempre la misma forma.
-- **Zona horaria `Europe/Madrid`**: para que la fecha no pueda ser futura.
+- **Zona horaria `Europe/Madrid`**: para que la fecha de hoy sea de España.
 - **Compatibilidad con PHP 8.3** fijada en `composer.json` (`config.platform.php`), para que las dependencias sean compatibles con la versión mínima pedida.
 - **SQLite**: no requiere instalar nada y la base de datos se crea con un comando.
 
