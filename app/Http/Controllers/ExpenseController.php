@@ -27,11 +27,13 @@ class ExpenseController extends Controller
         // Crea el gasto ya enlazado con este inmueble (rellena property_id solo)
         $expense = $property->expenses()->create([
             'category' => $data['category'],
-            'amount_cents' => (int) round($data['amount'] * 100), // euros -> céntimos
+            // Euros a centimos: 0.29 -> 28.9999 -> 29
+            'amount_cents' => (int) round($data['amount'] * 100),
             'date' => $data['date'],
             'description' => $data['description'] ?? null,
         ]);
 
+        // Si se ha creado responde 201
         return response()->json($expense, 201);
     }
 

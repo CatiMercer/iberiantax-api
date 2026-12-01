@@ -17,8 +17,8 @@ class Expense extends Model
     protected $casts = ['date' => 'date:Y-m-d'];
 
     // En el JSON se muestra "amount" en euros en lugar de "amount_cents"
-    protected $appends = ['amount'];
-    protected $hidden = ['amount_cents'];
+    protected $appends = ['amount'];  // añade 'amount' al JSON
+    protected $hidden = ['amount_cents'];  // oculta 'amount_cents' en el JSON
 
     public function getAmountAttribute()
     {

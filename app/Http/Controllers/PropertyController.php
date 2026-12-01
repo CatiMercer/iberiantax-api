@@ -9,6 +9,12 @@ class PropertyController extends Controller
 {
     public function store(Request $request)
     {
+        // Referencia en mayúsculas antes de validar: así "abc" y "ABC" son la misma
+        if (is_string($request->input('cadastral_reference'))) {
+            $request->merge([
+                'cadastral_reference' => strtoupper($request->input('cadastral_reference')),
+            ]);
+        }
         // Si algo no cumple las reglas, Laravel responde 422 con los errores
         // y no se ejecuta el resto del método.
         $data = $request->validate([

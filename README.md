@@ -34,7 +34,7 @@ php artisan test
 
 Los tests usan una base de datos en memoria y no tocan los datos locales. Hay un archivo por caso de uso, en `tests/Feature/`:
 
-- `CreatePropertyTest`: alta de inmueble y sus errores (campos obligatorios, formato de la referencia, referencia duplicada, dirección demasiado larga).
+- `CreatePropertyTest`: alta de inmueble y sus errores (campos obligatorios, formato de la referencia, referencia duplicada, referencia en minúsculas, dirección demasiado larga).
 - `RegisterExpenseTest`: registro de gasto y sus errores (inmueble inexistente, categoría, importe, fecha futura o mal formada).
 - `ExpenseSummaryTest`: resumen anual (sumas por categoría, límites del año, año por defecto, que no se mezclen inmuebles) y sus errores.
 
@@ -62,7 +62,7 @@ POST /api/properties
 }
 ```
 
-- `cadastral_reference`: obligatoria, exactamente 20 caracteres alfanuméricos y única.
+- `cadastral_reference`: obligatoria, exactamente 20 caracteres alfanuméricos y única (acepta minúsculas y se guarda en mayúsculas).
 - `address`: obligatoria, máximo 255 caracteres.
 
 ### Registrar un gasto
@@ -129,6 +129,7 @@ GET /api/properties/1/expense-summary?year=2026
 - **Zona horaria `Europe/Madrid`**: para que la fecha de hoy sea de España.
 - **Compatibilidad con PHP 8.3** fijada en `composer.json` (`config.platform.php`), para que las dependencias sean compatibles con la versión mínima pedida.
 - **SQLite**: no requiere instalar nada y la base de datos se crea con un comando.
+- **Referencia catastral en mayúsculas**: se acepta en minúsculas pero se guarda en mayúsculas, para que la misma referencia no se pueda dar de alta dos veces.
 
 ## Qué haría con más tiempo
 

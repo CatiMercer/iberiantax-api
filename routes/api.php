@@ -4,7 +4,7 @@ use App\Http\Controllers\PropertyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ExpenseController;
 
-// Aquí van las rutas de la API
+// Rutas de la API
 
 
 Route::post('/properties', [PropertyController::class, 'store']);
