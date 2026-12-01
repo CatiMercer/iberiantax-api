@@ -135,5 +135,4 @@ GET /api/properties/1/expense-summary?year=2026
 
 - Autenticación (Laravel Sanctum) para que cada propietario solo vea sus inmuebles.
 - Endpoints para listar, editar y borrar inmuebles y gastos.
-- Mensajes de error en español y un 404 con mensaje propio.
-- Validar los caracteres de control de la referencia catastral, no solo el formato.
+- Una categoría `otros` para gastos que no encajan en los propuestos, con la descripción obligaroria en ese caso, para saber que gasto es.
